@@ -1,0 +1,54 @@
+-- Services
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Destruir HUD previo si existía
+if CoreGui:FindFirstChild("CloverRGBHUD") then
+	CoreGui.CloverRGBHUD:Destroy()
+end
+
+-- Interfaz Base (ScreenGui)
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "CloverRGBHUD"
+ScreenGui.ResetOnSpawn = false
+
+local success = pcall(function() ScreenGui.Parent = CoreGui end)
+if not success then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+-- Círculo Principal (Negro)
+local CircleFrame = Instance.new("Frame")
+CircleFrame.Name = "MainCircle"
+CircleFrame.Size = UDim2.new(0, 75, 0, 75)
+CircleFrame.Position = UDim2.new(0.05, 0, 0.4, 0)
+CircleFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+CircleFrame.BorderSizePixel = 0
+CircleFrame.Active = true
+CircleFrame.Draggable = true -- Permite moverlo por la pantalla
+CircleFrame.Parent = ScreenGui
+
+-- Redondear a Círculo Perfecto
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(1, 0)
+UICorner.Parent = CircleFrame
+
+-- Borde RGB
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 3.5
+UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+UIStroke.Parent = CircleFrame
+
+-- Trébol Central
+local CloverLabel = Instance.new("TextLabel")
+CloverLabel.Size = UDim2.new(1, 0, 1, 0)
+CloverLabel.BackgroundTransparency = 1
+CloverLabel.Text = "🍀"
+CloverLabel.TextSize = 38
+CloverLabel.Parent = CircleFrame
+
+-- Bucle para Animación RGB del Borde
+RunService.RenderStepped:Connect(function()
+	local hue = (tick() % 3) / 3
+	UIStroke.Color = Color3.fromHSV(hue, 1, 1)
+end)
